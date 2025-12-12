@@ -36,7 +36,20 @@ func CreateConfigFile() {
 		FileAgeLimits: FileAgeLimits,
 	}
 
-	f, err := os.Create("./config.json")
+	abs, err := os.Executable()
+	if err != nil {
+		LogError(err)
+	}
+
+	execDir := filepath.Dir(abs)
+	file := filepath.Join(execDir, "config.json")
+
+	if _, err := os.Stat(file); err == nil {
+		LogError("El archivo config.json ya existe en la carpeta del binario.\n")
+		return
+	}
+
+	f, err := os.Create(file)
 	if err != nil {
 		LogError(err)
 	}

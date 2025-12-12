@@ -9,8 +9,7 @@ import (
 func main() {
 	args := os.Args
 	if len(args) < 2 {
-		fmt.Print("Se esperaban dos argumentos pero se recivio 1.\n\n")
-		core.Help()
+		fmt.Println("Uso: cln -c | -s")
 		os.Exit(0)
 	}
 

@@ -24,8 +24,7 @@ func Start() {
 		}
 	}
 
-	fmt.Print("Se encontro un total de ", len(Files), " archivos que superan los ", FileAgeLimits, " dias de creados.\n")
-	fmt.Print("Se liberara un total de ", SizeToMG(), " MG\n")
+	fmt.Printf("Se encontraron %.2f MB en %d archivos para eliminar.\n", SizeToMG(), len(Files))
 
 	ExecCommands()
 	DeleteAll()
