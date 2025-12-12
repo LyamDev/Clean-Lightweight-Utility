@@ -1,6 +1,6 @@
 # Clean Lightweight Utility
 
-Versión: 0.0.2  
+Versión: 0.0.3 
 Autor: LyamDev
 
 ## Descripción

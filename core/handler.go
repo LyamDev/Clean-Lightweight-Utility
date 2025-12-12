@@ -24,7 +24,7 @@ func Start() {
 		}
 	}
 
-	fmt.Print("Se encontro un total de ", len(Files), " archivos que superan los ", FileAgeLimits, "dias de creados.\n")
+	fmt.Print("Se encontro un total de ", len(Files), " archivos que superan los ", FileAgeLimits, " dias de creados.\n")
 	fmt.Print("Se liberara un total de ", SizeToMG(), " MG\n")
 
 	ExecCommands()
@@ -33,10 +33,8 @@ func Start() {
 
 func Help() {
 	fmt.Print(
-		"cln:\n",
-		"\tCrea el archivo config.json en la misma carpeta donde está el binario.\n",
-		"\tcln -c\n\n",
-		"\tInicia el proceso de limpieza usando las configuraciones del archivo JSON.\n",
-		"\tcln -s\n",
+		"cln es una herramienta CLI diseñada para automatizar la limpieza de archivos basándose en su antigüedad. Está enfocada en simplificar el mantenimiento del sistema, eliminando archivos obsoletos dentro de rutas como logs, cache y directorios definidos por el usuario. \n\n",
+		"   cln -c\tCrea el archivo config.json en la misma carpeta donde está el binario.\n",
+		"   cln -s\tInicia el proceso de limpieza usando las configuraciones del archivo JSON.\n",
 	)
 }
