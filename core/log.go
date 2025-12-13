@@ -7,71 +7,66 @@ import (
 	"time"
 )
 
-func ValidateFolder() (string, error) {
-	abs, err := os.Executable()
-	if err != nil {
-		return "", err
-	}
-
-	execDir := filepath.Dir(abs)
-	folder := filepath.Join(execDir, "logs")
-
-	if info, err := os.Stat(folder); err != nil {
+// ValidateLogFolder ensures the logs directory exists
+func ValidateLogFolder() (string, error) {
+	if info, err := os.Stat(LogsDir); err != nil {
 		if os.IsNotExist(err) {
-			if err := os.MkdirAll(folder, 0755); err != nil {
+			if err := os.MkdirAll(LogsDir, 0755); err != nil {
 				return "", err
 			}
 		} else {
 			return "", err
 		}
 	} else if !info.IsDir() {
-		return "", fmt.Errorf("%s existe pero no es un directorio", folder)
+		return "", fmt.Errorf("%s existe pero no es un directorio", LogsDir)
 	}
 
-	return folder, nil
+	return LogsDir, nil
 }
 
+// GenerateLogName creates a log filename based on current date
 func GenerateLogName() (string, error) {
 	currentDate := time.Now()
-	dataName := currentDate.Format("2006-01-02")
+	logFileName := currentDate.Format("2006-01-02")
 
-	folder, err := ValidateFolder()
+	logFolder, err := ValidateLogFolder()
 	if err != nil {
 		return "", err
 	}
 
-	path := filepath.Join(folder, dataName+".log")
+	logPath := filepath.Join(logFolder, logFileName+".log")
 
-	return path, nil
+	return logPath, nil
 }
 
-func LogError(msg any) {
-	file, err := GenerateLogName()
+// LogError appends an error message to the current log file
+func LogError(message any) {
+	logFile, err := GenerateLogName()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return
 	}
 
-	f, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	file, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return
 	}
-	defer f.Close()
+	defer file.Close()
 
-	if e, ok := msg.(error); ok {
-		msg = e.Error()
+	if e, ok := message.(error); ok {
+		message = e.Error()
 	}
 
 	logLine := fmt.Sprint(
 		"error: ",
 		time.Now().Format("[2006-01-02 15:04:05]"),
 		" - ",
-		msg,
+		message,
 		"\n",
 	)
 
-	if _, err := f.WriteString(logLine); err != nil {
+	if _, err := file.WriteString(logLine); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 	}
 }

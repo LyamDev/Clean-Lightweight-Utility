@@ -1,22 +1,23 @@
 package core
 
-type ClnJSON struct {
-	Commands      [][]string `json:"commands"`
-	Paths         []string   `json:"paths"`
-	FileAgeLimits int        `json:"fileagelimits"`
+// Global configuration variables
+var (
+	PathList     map[string][]string = make(map[string][]string)
+	FileAgeLimit int                 = 7
+	RootDir      string
+	ConfigPath   string
+	LogsDir      string
+)
+
+// MetaData holds file list and size information for a directory
+type MetaData struct {
+	Files     []string `json:"files"`
+	TotalSize int64    `json:"total-size"`
 }
 
-var Files []string
-var TotalSize int64
-var FileAgeLimits int = 7
-var Commands [][]string = [][]string{
-	{"apt", "autoclean"},
-	{"apt", "autoremove"},
-}
-var PathList []string = []string{
-	"/var/log",
-	"/tmp",
-	"/var/tmp",
-	"~/.cache",
-	"~/.local/share/Trash",
+// ScanSummary represents aggregated scan results across all paths
+type ScanSummary struct {
+	Meta       map[string]MetaData `json:"meta"`
+	TotalFiles int                 `json:"total-files"`
+	TotalSize  int64               `json:"total-size"`
 }

@@ -9,15 +9,21 @@ import (
 func main() {
 	args := os.Args
 	if len(args) < 2 {
-		fmt.Println("Uso: cln -c | -s")
+		fmt.Println("Uso: cln -c | -s | -r | -h")
 		os.Exit(0)
 	}
+
+	core.Init()
 
 	switch args[1] {
 	case "-c":
 		core.CreateConfigFile()
 	case "-s":
-		core.Start()
+		summary := core.GetData()
+		core.MoveToSandbox(summary)
+	case "-r":
+		summary := core.GetData()
+		core.DeleteAll(summary)
 	default:
 		core.Help()
 	}

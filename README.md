@@ -1,144 +1,123 @@
-# Clean Lightweight Utility
+# Clean Lightweight Utility (cln)
 
-Versión: 0.0.3
-Autor: LyamDev
+Herramienta minimalista en Go para escaneo, clasificación y limpieza controlada de archivos.  
+Diseñada para ser ligera, configurable y segura: usa reglas (blacklist), un sandbox para mover archivos y logs por fecha.
 
-## Descripción
+---
 
-cln es una herramienta CLI (interfaz de línea de comandos) desarrollada en Go, diseñada para automatizar la limpieza de archivos basándose en su antigüedad. Está enfocada en simplificar el mantenimiento del sistema, eliminando archivos obsoletos dentro de rutas como logs, cache y directorios definidos por el usuario.
+## Características principales
 
-Su configuración es completamente personalizable mediante un archivo JSON, permitiendo adaptar su comportamiento a distintos entornos, con énfasis en la seguridad, eficiencia y extensibilidad.
+- Escaneo configurable de rutas y selección por antigüedad.
+- Blacklist flexible: entradas exactas, patrones glob y expresiones regulares (/regex/).
+- Modo sandbox para mover archivos antes de eliminarlos definitivamente.
+- Generación automática de configuración por defecto.
+- Logging por fecha en el directorio `logs/`.
+- Pensada para ejecutarse en entornos Linux; maneja expansión de `~` y `SUDO_USER`.
 
-## Funcionalidades destacadas
-
-- 🧹 Eliminación automática de archivos según su última fecha de modificación.
-
-- 📁 Soporte para rutas por defecto y personalizadas.
-
-- ⏱ Definición flexible del umbral de antigüedad (en días) para la eliminación.
-
-- ⚙️ Soporte para ejecución de comandos personalizados adicionales de limpieza.
-
-- 📄 Configuración sencilla mediante archivo config.json.
-
-- 🔒 Validación automática de rutas y filtrado de comandos mediante una lista negra interna.
-
-- 🧾 Registro de errores en un archivo .log dedicado.
-
-- 🗂 Organización modular que permite integrarse en otros entornos automatizados o scripts.
+---
 
 ## Instalación
 
 Requisitos:
 
-```text
-- Go >= 1.24
-```
+- Go 1.24+ instalado en la máquina.
 
-Compilar desde el código fuente:
-
-1. Sitúate en la raíz del proyecto (donde está go.mod).
-2. Ejecuta:
+Clonar y compilar:
 
 ```bash
-   go build -o ./bin/cln .
+git clone <repo-url>
+cd Clean-Lightweight-Utility-main
+go build -o cln .
 ```
 
-Esto generará el binario en la carpeta bin (créala si no existe):
+Ejecutar sin compilar:
 
 ```bash
-    mkdir -p bin
-```
-
-Usar binario descargado:
-
-- Coloca el binario llamado "cln" dentro de la carpeta bin del proyecto.
-
-- Asegúrate de que tenga permiso de ejecución:
-
-```bash
-   chmod +x bin/sdb
-```
-
-Ejecución:
-
-- Desde la raíz del proyecto:
-
-```bash
-   ./bin/cln
-```
-
-- O ejecutar directamente tras compilar:
-
-```bash
-   ./bin/cln
-```
-
-## Uso
-
-Crear archivo de configuración
-
-```bash
-cln -c
-
-# Crea un archivo config.json en el mismo directorio del binario, con parámetros predeterminados listos para personalizar.
+go run .
 ```
 
 ---
 
-Iniciar limpieza
+## Uso
+
+Sintaxis:
 
 ```bash
-cln -s
-
-# Ejecuta el proceso de limpieza según las configuraciones definidas en el archivo JSON.
+./cln -c    # crea el archivo de configuración por defecto
+./cln -s    # escanea y mueve coincidencias al sandbox
+./cln -r    # escanea y borra definitivamente las coincidencias
+./cln -h    # ayuda
 ```
 
-## Seguridad
+Flujo recomendado:
 
-- Las rutas se validan antes de ser procesadas para evitar errores o manipulaciones no deseadas.
+1. `./cln -c` — crea un archivo de configuración por defecto.
+2. Editar el archivo de configuración para ajustar rutas, edad mínima y blacklist.
+3. Ejecutar `./cln -s` para mover archivos al sandbox y revisar.
+4. Si todo está correcto, ejecutar `./cln -r` para eliminar definitivamente.
 
-- Los comandos definidos por el usuario se validan contra una lista negra para bloquear instrucciones potencialmente peligrosas (como rm -rf, mkfs, etc.).
+---
 
-- El sistema prioriza la estabilidad y prevención de errores accidentales o maliciosos.
+## Configuración
 
-## Logs y errores
+- Ejecutar `./cln -c` genera el fichero de configuración por defecto (ruta mostrada por la herramienta).
+- El archivo de configuración define:
+  - Rutas a escanear (acepta `~` y `~usuario`).
+  - Días de antigüedad a considerar.
+  - Ruta del sandbox (donde se moverán archivos en modo `-s`).
+  - Ruta del fichero de blacklist.
 
-- Todos los errores generados durante la ejecución se almacenan automáticamente en un archivo .log dentro del directorio log, ubicado junto al binario.
+Blacklists admiten:
 
-- Este registro permite revisar el historial de ejecución y facilitar el diagnóstico de problemas.
+- Entradas exactas (se almacenan como rutas absolutas).
+- Patrones glob: `/var/log/*.log` o `*.tmp`
+- Expresiones regulares: se escriben encerradas en `/`, p. ej. `/^\/tmp\/old_\d+$/`
 
-## Notas
+---
 
-- Cuidado al agregar nuevas carpetas ya que el script eliminara todos los archivos que cumplan el tiempo configurado.
+## Logs
 
-- Si usas otro directorio para el binario, ajusta las rutas al ejecutar.
+- Los logs diarios se generan en `./logs/YYYY-MM-DD.log`.
+- Cada línea incluye timestamp y contexto (archivo:línea) para facilitar trazabilidad.
+- Si ves mensajes como `exit status 100` en los logs, la herramienta registra también el comando y su salida combinada para facilitar depuración.
 
-- Compilar con versiones de Go anteriores a 1.24 puede producir errores; actualizar Go si es necesario.
+---
 
-## Roadmap
+## Blacklist y validator
 
-A continuación, se detallan las próximas funcionalidades planificadas para el desarrollo de la herramienta:
+- La blacklist es concurrente y segura para consultas múltiples.
+- Use `~` para rutas relativas al home; cuando se ejecuta con `sudo`, la herramienta intenta resolver `SUDO_USER` para obtener la home real del usuario que inició `sudo`.
+- Reglas de ejemplo:
+  - Bloquear un directorio entero: `/var/log`
+  - Bloquear archivos por extensión: `/var/log/*.log`
+  - Bloquear por regex: `/^\/tmp\/old_\d+$/`
 
-### 1. Filtros por extensión  
+---
 
-- Permitir que, además del tiempo de última modificación, solo se eliminen archivos cuya extensión coincida con una lista de filtros configurables.
+## Buenas prácticas
 
-### 2. Limpieza optimizada sin comandos externos  
+- Probar primero con `-s` (sandbox) antes de `-r` (borrar).
+- Revisar `./logs` después de ejecuciones para detectar errores o comandos fallidos.
+- Añadir reglas a la blacklist en un fichero y cargarlo en la configuración para gestionarlo de forma persistente.
 
-- Eliminar el uso de comandos personalizados.  
-- Mejorar la limpieza interna mediante reglas más específicas por carpeta.
+---
 
-### 3. Ejecución como tarea programada  
+## Solución de problemas
 
-- Permitir configurar una frecuencia de ejecución (cada X horas/días) para automatizar la limpieza.
+- "exit status 100" — proviene de comandos ejecutados por la herramienta; revisar el log asociado para ver el comando y su salida completa. Ejecutar manualmente el comando contenido en el log para diagnosticar.
+- Si no se crean logs en `./logs`, comprobar permisos y que la herramienta tenga permisos de escritura en el directorio de ejecución.
+- Rutas con `~`: si ejecutas con `sudo`, la resolución intentará usar `SUDO_USER` para obtener la ruta home del usuario original.
 
-### 4. Modo de recuperación (sandbox)  
+---
 
-- En lugar de eliminar directamente se movera los archivos a una carpeta temporal.
-- Generar un log con la estructura de carpetas original.
+## Desarrollo y contribución
 
-### 5. Mejoras de rendimiento y UX
+- Estructura principal en `core/` (validator, blacklist, scanner, operaciones).
+- Para contribuir: abrir issue con descripción clara y pasos para reproducir; enviar PR con tests y cambios pequeños.
+- Ejecutar `go vet` y `gofmt` antes de enviar PR.
 
-- Procesamiento en paralelo para acelerar la limpieza.  
-- Envío de notificaciones/resúmenes tras cada ejecución.
+---
+
+## Licencia
+
+Proyecto con licencia MIT — `LICENSE`
