@@ -1,6 +1,6 @@
 # Clean Lightweight Utility
 
-Versión: 0.0.3 
+Versión: 0.0.3
 Autor: LyamDev
 
 ## Descripción
@@ -108,12 +108,37 @@ cln -s
 
 - Este registro permite revisar el historial de ejecución y facilitar el diagnóstico de problemas.
 
-## Notas adicionales
+## Notas
 
-- Las futuras versiones incluirán soporte para planificación automática (cron), exclusiones específicas por patrón, y notificaciones post-ejecución.
-
-- El diseño modular permite que sea utilizado dentro de sistemas más amplios de mantenimiento o administración de sistemas.
+- Cuidado al agregar nuevas carpetas ya que el script eliminara todos los archivos que cumplan el tiempo configurado.
 
 - Si usas otro directorio para el binario, ajusta las rutas al ejecutar.
 
 - Compilar con versiones de Go anteriores a 1.24 puede producir errores; actualizar Go si es necesario.
+
+## Roadmap
+
+A continuación, se detallan las próximas funcionalidades planificadas para el desarrollo de la herramienta:
+
+### 1. Filtros por extensión  
+
+- Permitir que, además del tiempo de última modificación, solo se eliminen archivos cuya extensión coincida con una lista de filtros configurables.
+
+### 2. Limpieza optimizada sin comandos externos  
+
+- Eliminar el uso de comandos personalizados.  
+- Mejorar la limpieza interna mediante reglas más específicas por carpeta.
+
+### 3. Ejecución como tarea programada  
+
+- Permitir configurar una frecuencia de ejecución (cada X horas/días) para automatizar la limpieza.
+
+### 4. Modo de recuperación (sandbox)  
+
+- En lugar de eliminar directamente se movera los archivos a una carpeta temporal.
+- Generar un log con la estructura de carpetas original.
+
+### 5. Mejoras de rendimiento y UX
+
+- Procesamiento en paralelo para acelerar la limpieza.  
+- Envío de notificaciones/resúmenes tras cada ejecución.
