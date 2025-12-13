@@ -50,10 +50,16 @@ func GetData() *ScanSummary {
 
 // Help displays usage information
 func Help() {
-	fmt.Print(
-		"cln es una herramienta CLI diseñada para automatizar la limpieza de archivos basándose en su antigüedad. Está enfocada en simplificar el mantenimiento del sistema, eliminando archivos obsoletos dentro de rutas como logs, cache y directorios definidos por el usuario. \n\n",
-		"   cln -c\tCrea el archivo config.json en la carpeta del (CLI).\n",
-		"   cln -s\tMueve todo el contenido que va a ser eliminado a una carpeta temporal.\n",
-		"   cln -r\tInicia el proceso de limpieza.\n\n",
-	)
+	fmt.Println("Uso: cln [opción]")
+	fmt.Println("Opciones:")
+	fmt.Println("  -c    Crear archivo de configuración")
+	fmt.Println("  -s    Mover archivos detectados al sandbox")
+	fmt.Println("  -r    Eliminar todo según resumen")
+	fmt.Println("  -h    Mostrar esta ayuda")
+	fmt.Println("  -t    Detectar gestores y mostrar comandos (modo dry-run, NO ejecuta)")
+	fmt.Println("  -T    Detectar gestores y ejecutar comandos (aplicar, REQUIERE root/sudo)")
+	fmt.Println()
+	fmt.Println("Ejemplos:")
+	fmt.Println("  cln -t         Mostrar qué acciones se ejecutarían (recomendado primero)")
+	fmt.Println("  sudo cln -T    Ejecutar acciones de limpieza (usar con precaución)")
 }
