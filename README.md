@@ -1,14 +1,14 @@
 # Clean Lightweight Utility (cln)
 
-Herramienta minimalista en Go para escaneo, clasificación y limpieza controlada de archivos.  
-Diseñada para ser ligera, configurable y segura: usa reglas (blacklist), un sandbox para mover archivos y logs por fecha.
+Herramienta minimalista en Go para escaneo, clasificación y limpieza controlada de archivos.
+Diseñada para ser ligera, configurable y segura: Está enfocada en simplificar el mantenimiento del sistema, eliminando archivos obsoletos dentro de rutas como logs, cache y directorios definidos por el usuario.
 
 ---
 
 ## Características principales
 
 - Escaneo configurable de rutas y selección por antigüedad.
-- Blacklist flexible: entradas exactas, patrones glob y expresiones regulares (/regex/).
+- Sistema de filtros basados en extensiones.
 - Modo sandbox para mover archivos antes de eliminarlos definitivamente.
 - Generación automática de configuración por defecto.
 - Logging por fecha en el directorio `logs/`.
@@ -35,6 +35,12 @@ Ejecutar sin compilar:
 ```bash
 go run .
 ```
+
+Alternativa:
+
+1. Descarga la version zipada correspondiente a tu sistema operativo.
+2. Descomprime donde se quiera almacenar la herramienta.
+3. Ejecuta ./bin/cln
 
 ---
 
@@ -63,15 +69,14 @@ Flujo recomendado:
 - Ejecutar `./cln -c` genera el fichero de configuración por defecto (ruta mostrada por la herramienta).
 - El archivo de configuración define:
   - Rutas a escanear (acepta `~` y `~usuario`).
+  - Filtros para las extenciones.
   - Días de antigüedad a considerar.
-  - Ruta del sandbox (donde se moverán archivos en modo `-s`).
-  - Ruta del fichero de blacklist.
 
-Blacklists admiten:
-
-- Entradas exactas (se almacenan como rutas absolutas).
-- Patrones glob: `/var/log/*.log` o `*.tmp`
-- Expresiones regulares: se escriben encerradas en `/`, p. ej. `/^\/tmp\/old_\d+$/`
+Filtros admiten:
+  
+- Se almacenan en forma de listas.
+- El parametro `*` se usa para indicar que se aceptan todos los archivos.
+- Si solo se desa un grupo pequeno de archivos se puede usar `[".json", ".txt"]`
 
 ---
 
@@ -80,17 +85,6 @@ Blacklists admiten:
 - Los logs diarios se generan en `./logs/YYYY-MM-DD.log`.
 - Cada línea incluye timestamp y contexto (archivo:línea) para facilitar trazabilidad.
 - Si ves mensajes como `exit status 100` en los logs, la herramienta registra también el comando y su salida combinada para facilitar depuración.
-
----
-
-## Blacklist y validator
-
-- La blacklist es concurrente y segura para consultas múltiples.
-- Use `~` para rutas relativas al home; cuando se ejecuta con `sudo`, la herramienta intenta resolver `SUDO_USER` para obtener la home real del usuario que inició `sudo`.
-- Reglas de ejemplo:
-  - Bloquear un directorio entero: `/var/log`
-  - Bloquear archivos por extensión: `/var/log/*.log`
-  - Bloquear por regex: `/^\/tmp\/old_\d+$/`
 
 ---
 
